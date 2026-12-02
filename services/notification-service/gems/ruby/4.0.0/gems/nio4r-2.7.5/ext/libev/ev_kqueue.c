@@ -221,4 +221,3 @@ kqueue_fork (EV_P)
 
 /* sys/event.h defines EV_ERROR */
 #undef EV_ERROR
-

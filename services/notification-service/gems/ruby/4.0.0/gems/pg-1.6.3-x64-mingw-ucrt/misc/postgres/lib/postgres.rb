@@ -13,4 +13,3 @@ module Postgres
 	abort( message.strip )
 
 end
-

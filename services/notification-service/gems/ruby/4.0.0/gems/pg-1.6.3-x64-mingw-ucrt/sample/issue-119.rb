@@ -90,5 +90,3 @@ END_DATA
 conn.exec( "SELECT name, brain_weight FROM #{table_name}" ) do |res|
 	p res.values
 end
-
-

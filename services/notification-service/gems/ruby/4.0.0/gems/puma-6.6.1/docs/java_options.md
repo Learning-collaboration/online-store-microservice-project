@@ -49,6 +49,6 @@ Hello World
 
 ### Java Flight Recorder Compatibility
 
-Unfortunately Java Flight Recorder uses `SIGUSR2` internally. If you wish to 
+Unfortunately Java Flight Recorder uses `SIGUSR2` internally. If you wish to
 use JFR, turn off Puma's trapping of `SIGUSR2` by setting the environment variable
 `PUMA_SKIP_SIGUSR2` to any value.

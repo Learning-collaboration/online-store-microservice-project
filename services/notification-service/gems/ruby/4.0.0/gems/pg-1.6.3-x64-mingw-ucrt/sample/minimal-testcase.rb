@@ -14,4 +14,3 @@ result = conn.exec( "SELECT * from pg_stat_activity" )
 
 $stderr.puts %Q{Expected this to return: ["select * from pg_stat_activity"]}
 p result.field_values( 'current_query' )
-

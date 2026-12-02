@@ -193,7 +193,7 @@ module Tilt
     # @param template_class
     # @param extensions [Array<String>] List of extensions.
     # @return [void]
-    # 
+    #
     # @example
     #   mapping.register MyEngine::Template, 'mt'
     #   mapping['index.mt'] # => MyEngine::Template

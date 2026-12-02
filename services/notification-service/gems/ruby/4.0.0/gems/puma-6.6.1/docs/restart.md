@@ -8,7 +8,7 @@ If the new process is unable to load, it will simply exit. You should therefore 
 
 ### How-to
 
-Any of the following will cause a Puma server to perform a hot restart: 
+Any of the following will cause a Puma server to perform a hot restart:
 
 * Send the `puma` process the `SIGUSR2` signal
 * Issue a `GET` request to the Puma status/control server with the path `/restart`
@@ -37,7 +37,7 @@ Phased restarts replace all running workers in a Puma cluster. This is a useful 
 
 ### How-to
 
-Any of the following will cause a Puma server to perform a phased restart: 
+Any of the following will cause a Puma server to perform a phased restart:
 
 * Send the `puma` process the `SIGUSR1` signal
 * Issue a `GET` request to the Puma status/control server with the path `/phased-restart`

@@ -116,7 +116,7 @@ services:
         limits:
           memory: 260M
 
-  
+
   order-service:
     build:
       context: ./services/order-service
@@ -201,5 +201,3 @@ services:
       resources:
         limits:
           memory: 260M
-
-  

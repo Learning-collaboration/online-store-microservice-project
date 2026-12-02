@@ -65,4 +65,3 @@ or, if you're building from source:
 
 Note that the recommended EnterpriseDB packages are correctly compiled as
 universal binaries, and don't need any of these workarounds.
-

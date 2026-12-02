@@ -30,7 +30,7 @@ index 0d224a852..637894ee1 100644
 @@ -2006,6 +2006,19 @@ PQconsumeInput(PGconn *conn)
  	if (pqReadData(conn) < 0)
  		return 0;
- 
+
 +	#ifdef USE_SSL
 +		/*
 +		 * Ensure all buffered read bytes in the SSL library are processed,
@@ -47,6 +47,5 @@ index 0d224a852..637894ee1 100644
  	/* Parsing of the data waits till later. */
  	return 1;
  }
--- 
+--
 2.43.0
-

@@ -68,7 +68,7 @@ public class Monitor extends RubyObject {
         } else {
             key.interestOps(0);
         }
-        
+
         this.interests = interests;
 
         return this.interests;
@@ -109,7 +109,7 @@ public class Monitor extends RubyObject {
     @JRubyMethod
     public IRubyObject readiness(ThreadContext context) {
         if(!key.isValid())
-          return this.interests; 
+          return this.interests;
         return Nio4r.interestOpsToSymbol(context.getRuntime(), key.readyOps());
     }
 

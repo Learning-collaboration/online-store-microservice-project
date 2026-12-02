@@ -211,7 +211,7 @@ static final int puma_parser_error = 0;
       public void init() {
           cs = 0;
 
-          
+
 // line 216 "ext/puma_http11/org/jruby/puma/Http11Parser.java"
 	{
 	cs = puma_parser_start;
@@ -243,7 +243,7 @@ static final int puma_parser_error = 0;
      byte[] data = buffer.bytes();
      parser.buffer = buffer;
 
-     
+
 // line 248 "ext/puma_http11/org/jruby/puma/Http11Parser.java"
 	{
 	int _klen;
@@ -338,7 +338,7 @@ case 1:
 	break;
 	case 3:
 // line 19 "ext/puma_http11/http11_parser.java.rl"
-	{ 
+	{
     parser.field_len = p-parser.field_start;
   }
 	break;
@@ -394,7 +394,7 @@ case 1:
 	break;
 	case 13:
 // line 50 "ext/puma_http11/http11_parser.java.rl"
-	{ 
+	{
     parser.body_start = p + 1;
     http.header_done(runtime, parser.data, parser.buffer, p + 1, pe - p - 1);
     { p += 1; _goto_targ = 5; if (true)  continue _goto;}
@@ -424,7 +424,7 @@ case 5:
 
      parser.cs = cs;
      parser.nread += (p - off);
-     
+
      assert p <= pe                  : "buffer overflow after parsing execute";
      assert parser.nread <= len      : "nread longer than length";
      assert parser.body_start <= len : "body starts after buffer end";

@@ -97,8 +97,8 @@ nvm install 24
 Install .NET 8 SDK:
 
 ```bash
-sudo apt update 
-sudo apt install software-properties-common -y 
+sudo apt update
+sudo apt install software-properties-common -y
 sudo add-apt-repository ppa:dotnet/backports -y
 PPA_FILE=$(grep -rl "ppa.launchpadcontent.net/dotnet/backports" /etc/apt/sources.list.d/ | head -1)
 

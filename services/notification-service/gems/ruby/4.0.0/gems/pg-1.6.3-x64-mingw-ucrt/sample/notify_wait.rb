@@ -67,6 +67,3 @@ if notifications.empty?
 else
 	puts "I got one from pid %d: %s" % notifications.first
 end
-
-
-

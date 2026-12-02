@@ -255,7 +255,7 @@ struct io_uring_sqe *
 iouring_sqe_get (EV_P)
 {
   unsigned tail;
-  
+
   for (;;)
     {
       tail = EV_SQ_VAR (tail);
@@ -603,7 +603,7 @@ static int
 iouring_handle_cq (EV_P)
 {
   unsigned head, tail, mask;
-  
+
   head = EV_CQ_VAR (head);
   ECB_MEMORY_FENCE_ACQUIRE;
   tail = EV_CQ_VAR (tail);
@@ -691,4 +691,3 @@ iouring_destroy (EV_P)
 {
   iouring_internal_destroy (EV_A);
 }
-

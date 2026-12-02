@@ -53,4 +53,3 @@ containing binaries for all supported ruby versions.
 If you have any problems you can submit them via {the project's
 issue-tracker}[https://github.com/ged/ruby-pg/issues]. And submit questions, problems, or
 solutions, so that it can be improved.
-
