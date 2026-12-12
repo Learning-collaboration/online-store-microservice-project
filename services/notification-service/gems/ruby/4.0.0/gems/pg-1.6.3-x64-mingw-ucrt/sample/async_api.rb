@@ -99,4 +99,3 @@ if defined?( progress_thread )
 	progress_thread.kill
 	progress_thread.join
 end
-

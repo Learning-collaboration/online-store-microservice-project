@@ -18,4 +18,3 @@ end
 
 conn = PG.connect( dbname: 'test' )
 check_connection( conn )
-

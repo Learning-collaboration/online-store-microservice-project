@@ -28,4 +28,3 @@ rescue Errno
 else
 	$stderr.puts "Nope, no segfault!"
 end
-

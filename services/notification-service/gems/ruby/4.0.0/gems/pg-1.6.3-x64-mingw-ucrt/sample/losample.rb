@@ -66,4 +66,3 @@ conn.lo_unlink( oid )
 puts '  unlinked.'
 conn.exec( 'COMMIT' )
 puts 'Done.'
-

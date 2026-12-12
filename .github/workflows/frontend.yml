@@ -2,9 +2,26 @@ name: DevSecOps CI/CD Pipeline
 
 on:
   push:
-    branches: [main]
+    branches:
+      - 'main'
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend.yml'
+      - '!frontend/vite.config.js'
+      #- 'config/**'
+      #- 'services/**'
+      #- 'scripts/**'
+      #- 'alembic.ini'
+      #- 'Dockerfile'
+      #- 'pyproject.toml'
+
   pull_request:
-    branches: [main]
+    branches:
+      - 'main'
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend.yml'
+      - '!frontend/vite.config.js'
 
 permissions:
   id-token: write      # Required for AWS OIDC and Cosign keyless signing
@@ -25,10 +42,12 @@ jobs:
   code-quality-and-security:
     name: Test, SAST & SCA
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # Full git history required for accurate SonarQube blame/analysis
 
@@ -45,6 +64,28 @@ jobs:
       - name: Run unit tests and generate code coverage
         run: npm test -- --coverage --coverageReporters=lcov
       # ---------------------------------------------------------------------------
+
+      #- name: Run Gitleaks
+      #  uses: gitleaks/gitleaks-action@v3
+      #  env:
+      #    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      #    # Required only for GitHub Organization repositories (not personal accounts)
+      #    GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+      - name: Download and verify Gitleaks binary
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+          # Replace with the official SHA-256 for gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz
+          GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+        run: |
+          set -euo pipefail
+          curl -sSfL \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            -o gitleaks.tar.gz
+
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks detect --source . --verbose --redact
 
       - name: SAST Scan with SonarQube
         uses: SonarSource/sonarqube-scan-action@v4
@@ -81,6 +122,9 @@ jobs:
     needs: code-quality-and-security
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - name: Checkout repository
@@ -134,31 +178,39 @@ jobs:
       - name: Install Cosign
         uses: sigstore/cosign-installer@v3.7.0
 
-      - name: Sign container image digest with Cosign (Keyless OIDC)
-        env:
-          COSIGN_EXPERIMENTAL: "1"
+      - name: Sign container image digest with Cosign
         run: |
-          cosign sign --yes "${{ steps.image-ref.outputs.digest }}"
+          cosign sign --yes \
+            --key "$COSIGN_KMS_URI" \
+            "$IMAGE_URI"
 
-      - name: Generate SBOM (SPDX JSON) using Syft
-        uses: anchore/sbom-action@v0
+      #- name: Generate SBOM (SPDX JSON) using Syft
+      #  uses: anchore/sbom-action@v0
+      #  with:
+      #    image: "${{ steps.image-ref.outputs.digest }}"
+      #    format: "spdx-json"
+      #    output-file: "sbom-${{ env.IMAGE_TAG }}.spdx.json"
+      #    upload-artifact: false
+
+      - name: Generate SPDX SBOM from image
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image: "${{ steps.image-ref.outputs.digest }}"
-          format: "spdx-json"
-          output-file: "sbom-${{ env.IMAGE_TAG }}.spdx.json"
-          upload-artifact: false
+          scan-type: 'image'
+          image-ref: 'myapp:${{ github.sha }}'
+          format: 'spdx-json'
+          output: 'sbom.spdx.json'
+          # Optional: submit SBOM directly to GitHub Dependency Graph
+          #github-pat: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Attest SBOM to container image with Cosign
-        env:
-          COSIGN_EXPERIMENTAL: "1"
         run: |
           cosign attest --yes \
-            --predicate "sbom-${{ env.IMAGE_TAG }}.spdx.json" \
-            --type spdxjson \
-            "${{ steps.image-ref.outputs.digest }}"
+            --key "$COSIGN_KMS_URI" \
+            --type cyclonedx \
+            --predicate sbom.cdx.json \
+            "$IMAGE_URI"
 
       - name: Push SBOM archive to Amazon S3
         run: |
-          aws s3 cp "sbom-${{ env.IMAGE_TAG }}.spdx.json" \
-            "s3://${{ env.S3_SBOM_BUCKET }}/${{ env.ECR_REPOSITORY }}/${{ env.IMAGE_TAG }}/sbom.spdx.json" \
-            --sse AES256
+          aws s3 cp sbom.cdx.json \
+          "s3://-${{ env.S3_SBOM_BUCKET }}/${{ env.ECR_REPOSITORY }}/${GITHUB_SHA}/sbom.cdx.json" --sse AES256

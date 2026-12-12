@@ -154,7 +154,7 @@ module Rack
         ## The CGI keys (named without a period) must have +String+ values and are reserved for the Rack specification. If the values for CGI keys contain non-ASCII characters, they should use <tt>ASCII-8BIT</tt> encoding.
         env.each do |key, value|
           next if key.include?(".") # Skip extensions
-          
+
           unless value.kind_of? String
             raise LintError, "env variable #{key} has non-string value #{value.inspect}"
           end

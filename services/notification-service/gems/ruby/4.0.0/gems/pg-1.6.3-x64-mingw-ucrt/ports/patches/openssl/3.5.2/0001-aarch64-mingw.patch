@@ -3,7 +3,7 @@
 @@ -1603,6 +1603,18 @@
          multilib         => "64",
      },
- 
+
 +    "mingwarm64" => {
 +        inherit_from     => [ "mingw-common" ],
 +        cflags           => "",

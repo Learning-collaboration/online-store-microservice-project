@@ -246,4 +246,3 @@ VAR (invoke_cb , ev_loop_callback invoke_cb)
 #endif
 
 #undef VARx
-

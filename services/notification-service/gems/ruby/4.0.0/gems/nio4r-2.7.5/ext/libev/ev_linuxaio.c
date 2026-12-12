@@ -617,4 +617,3 @@ linuxaio_fork (EV_P)
   ev_io_set   (EV_A_ &linuxaio_epoll_w, backend_fd, EV_READ);
   ev_io_start (EV_A_ &linuxaio_epoll_w);
 }
-

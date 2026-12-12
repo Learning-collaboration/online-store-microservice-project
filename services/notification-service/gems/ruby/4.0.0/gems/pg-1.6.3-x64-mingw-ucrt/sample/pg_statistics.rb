@@ -282,4 +282,3 @@ plot \
 
 unset multiplot
 reset
-

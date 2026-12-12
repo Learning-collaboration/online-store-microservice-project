@@ -431,4 +431,3 @@ destinations:
   compress: true
   enabled: true
   path: /tmp/someplace
-
