@@ -7,16 +7,16 @@ RUN npm ci || npm install
 COPY . /app
 RUN npm run build
 
-# --- Stage 2: Temporary Debug Runtime ---
-FROM nginx:alpine
 
-# Copy compiled static assets from builder stage
-COPY --from=builder /app/dist /usr/share/nginx/html
+# --- Stage 2: Hardened Unprivileged Runtime ---
+FROM nginxinc/nginx-unprivileged:alpine
 
-# Copy your custom Nginx routing config
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Copy custom Nginx server config (already listens on 8080)
+COPY --chown=101:0 nginx.conf /etc/nginx/conf.d/default.conf
 
-# Expose port 8080
+# Copy compiled static SPA assets
+COPY --chown=101:0 --from=builder /app/dist /usr/share/nginx/html
+
 EXPOSE 8080
 
 CMD ["nginx", "-g", "daemon off;"]
