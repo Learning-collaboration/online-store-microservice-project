@@ -11,11 +11,17 @@ RUN npm run build
 # --- Stage 2: Hardened Unprivileged Runtime ---
 FROM nginxinc/nginx-unprivileged:alpine
 
-# Copy custom Nginx server config (already listens on 8080)
-COPY --chown=101:0 nginx.conf /etc/nginx/conf.d/default.conf
+# Root-owned, read-only config (0644) so nginx cannot tamper with its own routing
+COPY --chown=root:root --chmod=644 nginx.conf /etc/nginx/conf.d/default.conf
 
-# Copy compiled static SPA assets
-COPY --chown=101:0 --from=builder /app/dist /usr/share/nginx/html
+# Root-owned static SPA assets; directories keep +x so nginx can traverse them
+COPY --chown=root:root --chmod=644 --from=builder /app/dist /usr/share/nginx/html
+
+USER root
+
+RUN find /usr/share/nginx/html -type d -exec chmod 755 {} +
+
+USER 101
 
 EXPOSE 8080
 
