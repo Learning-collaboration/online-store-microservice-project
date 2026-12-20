@@ -71,7 +71,8 @@ jobs:
       - uses: SonarSource/sonarqube-quality-gate-action@cf038b0e0cdecfa9e56c198bbb7d21d751d62c3b # v1.2.0
         timeout-minutes: 5
         with:
-          scanMetadataReportPath: frontend/.scannerwork/report-task.txt
+          scanMetadataReportFile: frontend/.scannerwork/report-task.txt
+          pollingTimeoutSec: "300"
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
