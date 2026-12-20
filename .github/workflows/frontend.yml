@@ -93,8 +93,8 @@ jobs:
   build-sign-attest:
     name: Build, Scan, Sign & Attest
     needs: code-quality-and-security
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
       id-token: write
