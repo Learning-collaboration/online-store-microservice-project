@@ -132,6 +132,7 @@ jobs:
           context: ./frontend
           file: ./frontend/Dockerfile
           platforms: linux/arm64
+          pull: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           outputs: type=docker,dest=/tmp/image.tar

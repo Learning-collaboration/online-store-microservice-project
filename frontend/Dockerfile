@@ -9,18 +9,18 @@ RUN npm run build
 
 
 # --- Stage 2: Hardened Unprivileged Runtime ---
-FROM nginxinc/nginx-unprivileged:alpine
+FROM nginx/nginx-unprivileged:alpine
 
-# Root-owned, read-only config (0644) so nginx cannot tamper with its own routing
+# Copy config & SPA assets as root-owned read-only files (satisfies docker:S6504)
 COPY --chown=root:root --chmod=644 nginx.conf /etc/nginx/conf.d/default.conf
-
-# Root-owned static SPA assets; directories keep +x so nginx can traverse them
 COPY --chown=root:root --chmod=644 --from=builder /app/dist /usr/share/nginx/html
 
+# Patch fixed OS packages & ensure directories stay traversable, then drop back to UID 101
 USER root
-
-RUN find /usr/share/nginx/html -type d -exec chmod 755 {} +
-
+RUN apk update \
+    && apk upgrade --no-cache \
+    && find /usr/share/nginx/html -type d -exec chmod 755 {} + \
+    && rm -rf /var/cache/apk/*
 USER 101
 
 EXPOSE 8080
