@@ -183,7 +183,9 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$IMAGE_URI"
+          cosign version
           cosign sign --yes \
+            --tlog-upload=false \
             --key "$COSIGN_KMS_URI" \
             "$IMAGE_URI"
 
