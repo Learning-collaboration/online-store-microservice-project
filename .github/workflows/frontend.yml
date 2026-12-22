@@ -176,6 +176,22 @@ jobs:
       - name: Install Cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
+      - name: Create Cosign signing configuration
+        env:
+          SIGSTORE_CONFIG_COMMIT: ${{ vars.SIGSTORE_CONFIG_COMMIT }}
+        run: |
+          set -euo pipefail
+
+          curl -fsSL \
+            "https://raw.githubusercontent.com/sigstore/root-signing/${SIGSTORE_CONFIG_COMMIT}/targets/signing_config.v0.2.json" \
+            -o signing-config-upstream.json
+
+          jq 'del(.rekorTlogUrls)' \
+            signing-config-upstream.json \
+            > signing-config.json
+
+          jq -e 'has("rekorTlogUrls") | not' signing-config.json
+
       - name: Sign container image digest with Cosign
         env:
           IMAGE_URI: ${{ steps.push.outputs.repo_digest }}
@@ -185,7 +201,7 @@ jobs:
           test -n "$IMAGE_URI"
           cosign version
           cosign sign --yes \
-            --tlog-upload=false \
+            --signing-config signing-config.json \
             --key "$COSIGN_KMS_URI" \
             "$IMAGE_URI"
 
@@ -204,6 +220,7 @@ jobs:
         run: |
           cosign attest --yes \
             --key "$COSIGN_KMS_URI" \
+            --signing-config signing-config.json \
             --type cyclonedx \
             --predicate sbom.cdx.json \
             "$IMAGE_URI"
