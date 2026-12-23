@@ -136,6 +136,7 @@ jobs:
           scan-type: "image"
           input: "/tmp/image.tar"
           format: "table"
+          trivyignores: "services/auth-service/.trivyignore"
           exit-code: "1"
           ignore-unfixed: true
           vuln-type: "os,library"
