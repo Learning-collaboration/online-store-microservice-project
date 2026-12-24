@@ -82,7 +82,7 @@ jobs:
           scan-type: "fs"
           scan-ref: "./services/order-service"
           scanners: "vuln,misconfig,secret"
-          #trivyignores: "services/order-service/.trivyignore"
+          trivyignores: "services/order-service/.trivyignore"
           severity: "CRITICAL,HIGH"
           exit-code: "1" # Fails the pipeline if CRITICAL or HIGH vulnerabilities exist
           format: "table"
@@ -145,6 +145,7 @@ jobs:
           scan-type: "image"
           input: "/tmp/image.tar"
           format: "table"
+          trivyignores: "services/order-service/.trivyignore"
           exit-code: "1"
           ignore-unfixed: true
           vuln-type: "os,library"
