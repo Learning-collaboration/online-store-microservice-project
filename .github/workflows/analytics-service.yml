@@ -1,4 +1,4 @@
-name: Catalog Service DevSecOps CI/CD Pipeline
+name: Analytics Service DevSecOps CI/CD Pipeline
 
 on:
   push:
