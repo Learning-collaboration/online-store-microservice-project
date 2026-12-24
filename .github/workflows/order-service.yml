@@ -31,7 +31,7 @@ jobs:
   # ============================================================================
   code-quality-and-security:
     name: Test, SAST & SCA
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
 
