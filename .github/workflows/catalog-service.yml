@@ -6,7 +6,7 @@ on:
       - 'dev'
     paths:
       - 'services/catalog-service/**'
-      - '.github/workflows/catalog-servicec.yml'
+      - '.github/workflows/catalog-service.yml'
       - '!services/catalog-service/.dockerignore'
 
   pull_request:
@@ -14,7 +14,7 @@ on:
       - 'main'
     paths:
       - 'services/catalog-service/**'
-      - '.github/workflows/catalog-servicec.yml'
+      - '.github/workflows/catalog-service.yml'
       - '!services/catalog-service/.dockerignore'
 
 permissions: {}
