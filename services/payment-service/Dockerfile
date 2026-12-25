@@ -8,20 +8,18 @@ WORKDIR /app
 # Copy project manifest file first for optimal NuGet layer caching
 COPY payment-service.csproj ./
 
-# Restore dependencies for linux-x64 with ReadyToRun enabled upfront
-RUN dotnet restore -r linux-x64 /p:PublishReadyToRun=true
+# Restore dependencies
+RUN dotnet restore payment-service.csproj
 
 # Copy the rest of the application source code
 COPY . .
 
-# Compile and publish in Release mode for linux-x64
+# Compile and publish in Release mode
 RUN dotnet publish payment-service.csproj \
     -c Release \
     -o /app/publish \
     --no-restore \
-    -r linux-x64 \
-    --self-contained false \
-    /p:PublishReadyToRun=true
+    --self-contained false
 
 # ==========================================
 # Stage 2: Production Runtime
