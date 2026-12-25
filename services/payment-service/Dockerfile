@@ -24,7 +24,7 @@ RUN dotnet publish payment-service.csproj \
 # ==========================================
 # Stage 2: Production Runtime
 # ==========================================
-FROM mcr.microsoft.com/dotnet/aspnet:8.0
+FROM mcr.microsoft.com/dotnet/aspnet:8.0-noble-chiseled AS final
 
 WORKDIR /app
 
