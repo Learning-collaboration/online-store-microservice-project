@@ -51,6 +51,12 @@ jobs:
       #  run: npm test -- --coverage --coverageReporters=lcov
       # ---------------------------------------------------------------------------
 
+      - name: Secret Scan with Gitleaks
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
       - uses: SonarSource/sonarqube-scan-action@4d1dc0c91ee400dcf8a6dddf2f705ac36542e304 # v8.4.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -60,6 +66,7 @@ jobs:
             -Dsonar.projectKey=notification-app
             -Dsonar.projectBaseDir=services/notification-service
             -Dsonar.sources=.
+            -Dsonar.exclusions=vendor/**,gems/**,**/.bundle/**,**/tmp/**,**/log/**
 
 
       - uses: SonarSource/sonarqube-quality-gate-action@cf038b0e0cdecfa9e56c198bbb7d21d751d62c3b # v1.2.0
@@ -75,7 +82,8 @@ jobs:
         with:
           scan-type: "fs"
           scan-ref: "./services/notification-service"
-          scanners: "vuln,misconfig,secret"
+          scanners: "vuln,misconfig"
+          skip-dirs: "vendor/bundle,gems"
           #trivyignores: "services/notification-service/.trivyignore"
           severity: "CRITICAL,HIGH"
           exit-code: "1" # Fails the pipeline if CRITICAL or HIGH vulnerabilities exist
