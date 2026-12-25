@@ -20,6 +20,10 @@ RUN bundle config set --local path 'vendor/bundle' && \
     bundle config set --local without 'development test' && \
     bundle install
 
+RUN ls -la /app /app/.bundle 2>/dev/null || true
+
+RUN cat /app/.bundle/config 2>/dev/null || true
+
 # Copy application source code
 COPY . /app
 
