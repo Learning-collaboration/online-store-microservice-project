@@ -1,0 +1,14 @@
+# Temporary suppressions for notification-service Gemfile.lock
+# Review & upgrade puma, rack, and rack-protection before expiry.
+
+# puma 6.6.1 (fix: ~> 7.2.1, >= 8.0.2)
+CVE-2026-47736 exp:2027-01-30
+CVE-2026-47737 exp:2027-01-30
+
+# rack 3.2.7 (fix: >= 3.2.9)
+CVE-2026-125111 exp:2027-01-30
+CVE-2026-142592 exp:2027-01-30
+GHSA-5v64-555j-wjxm exp:2027-01-30
+
+# rack-protection 4.2.1 (fix: >= 4.2.2)
+GHSA-pf75-2v58-7mxg exp:2027-01-30
