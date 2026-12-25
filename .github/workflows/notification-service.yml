@@ -84,7 +84,7 @@ jobs:
           scan-ref: "./services/notification-service"
           scanners: "vuln,misconfig"
           skip-dirs: "vendor/bundle,gems"
-          #trivyignores: "services/notification-service/.trivyignore"
+          trivyignores: "services/notification-service/.trivyignore"
           severity: "CRITICAL,HIGH"
           exit-code: "1" # Fails the pipeline if CRITICAL or HIGH vulnerabilities exist
           format: "table"
@@ -149,6 +149,7 @@ jobs:
           format: "table"
           exit-code: "1"
           ignore-unfixed: true
+          trivyignores: "services/notification-service/.trivyignore"
           vuln-type: "os,library"
           severity: "CRITICAL,HIGH"
 
