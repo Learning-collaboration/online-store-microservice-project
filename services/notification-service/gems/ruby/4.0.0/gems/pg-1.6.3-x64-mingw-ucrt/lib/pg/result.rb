@@ -40,4 +40,3 @@ class PG::Result
 	end
 
 end # class PG::Result
-

@@ -2,10 +2,11 @@
 /.github/workflows/ @Learning-collaboration/Devops
 
 # DevOps team owns Docker configuration
-/Dockerfile @your-org/devops-team
+Dockerfile @Learning-collaboration/Devops
+*Dockerfile* @Learning-collaboration/Devops
 
 # DevOps team owns Terraform infrastructure
-/terraform/ @your-org/devops-team
+/terraform/ @Learning-collaboration/Devops
 
 # DevOps team owns the CODEOWNERS file itself
 /.github/CODEOWNERS @Learning-collaboration/Devops

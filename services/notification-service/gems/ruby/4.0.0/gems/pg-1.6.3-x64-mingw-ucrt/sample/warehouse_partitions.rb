@@ -307,5 +307,3 @@ if __FILE__ == $0
 	$stdout.sync = true
 	PGWarehouse.new( opts ).migrate
 end
-
-

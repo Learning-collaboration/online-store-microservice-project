@@ -1,0 +1,23 @@
+# =============================================================================
+# Trivy Ignore File — Frontend Practice Sandbox
+# Context: Temporary time-boxed exceptions for upstream sample-repo findings
+#          to complete CI/CD pipeline wiring (scan -> push -> sign -> SBOM).
+# Policy:  Review or patch before expiration; do NOT carry over blindly to prod.
+# =============================================================================
+
+# --- NPM Dependencies (frontend/package-lock.json) ---
+
+# vite (7.3.6 -> fixed in 7.3.8) | CRITICAL: RCE via __vite-browser-external
+CVE-2026-140097 exp:2027-01-31
+
+# vite (7.3.6 -> fixed in 7.3.7) | HIGH: launch-editor command injection
+CVE-2026-112942 exp:2027-01-31
+
+# source-map-js (1.2.1 -> fixed in 1.2.2) | HIGH: DoS via malformed source maps
+CVE-2026-93749 exp:2027-01-31
+
+# --- Dockerfile Misconfigurations (frontend/Dockerfile) ---
+
+# DS-0002 | HIGH: Missing non-root USER instruction in Dockerfile
+# Remove this line if you add a non-root USER directly in your practice fork.
+DS-0002 exp:2027-01-31

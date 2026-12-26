@@ -1009,4 +1009,3 @@ Bugfixes.
 ## v0.8.0 [2009-03-28] Jeff Davis <davis.jeffrey@gmail.com>
 
 Bugfixes, better Windows support.
-

@@ -175,7 +175,7 @@ module Rack
       # 2. No application-level mappings are configured.
       return nil unless @variation =~ /x-accel-redirect/i
       return nil if @mappings.any?
-      
+
       env['HTTP_X_ACCEL_MAPPING']
     end
 

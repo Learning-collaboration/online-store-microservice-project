@@ -17,4 +17,3 @@ c.prepare( 'stmt', "INSERT INTO foo VALUES ($1);" )
 
 # but this will:
 c.exec_prepared( 'stmt', ["{'this','that'}"] )
-

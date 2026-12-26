@@ -169,7 +169,7 @@ Possible bug with Ruby >= 2.7.0 and `GC.compact`
 * [#130](https://github.com/socketry/nio4r/pull/130)
   Add -fno-strict-aliasing flag when compiling C ext.
   ([@junaruga])
-  
+
 * [#146](https://github.com/socketry/nio4r/pull/146)
   Use non-blocking select when a timeout of 0 is given.
   ([@tarcieri])

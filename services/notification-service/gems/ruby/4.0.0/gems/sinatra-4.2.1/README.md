@@ -2097,7 +2097,7 @@ set :protection, :session => true
       <tt>environment</tt> is set to <tt>"test"</tt>, disabled otherwise.
     </dd>
     <dd>
-      Any explicitly defined error handlers always override this setting. See 
+      Any explicitly defined error handlers always override this setting. See
       the "Error" section below.
     </dd>
 
@@ -2336,8 +2336,8 @@ and additional debugging information in your browser.
 
 ### Behavior with `raise_errors` option
 
-When `raise_errors` option is `true`, errors that are unhandled are raised 
-outside of the application. Additionally, any errors that would have been 
+When `raise_errors` option is `true`, errors that are unhandled are raised
+outside of the application. Additionally, any errors that would have been
 caught by the catch-all error handler are raised.
 
 For example, consider the following configuration:
@@ -2358,25 +2358,25 @@ If `raise_errors` is `false`:
 
 * When `MyCustomError` or descendant is raised, the first handler is invoked.
   The HTTP response body will contain `"A custom message"`.
-* When any other error is raised, the second handler is invoked. The HTTP 
+* When any other error is raised, the second handler is invoked. The HTTP
   response body will contain `"A catch-all message"`.
 
 If `raise_errors` is `true`:
 
-* When `MyCustomError` or descendant is raised, the behavior is identical to 
+* When `MyCustomError` or descendant is raised, the behavior is identical to
   when `raise_errors` is `false`, described above.
-* When any other error is raised, the second handler is *not* invoked, and 
+* When any other error is raised, the second handler is *not* invoked, and
   the error is raised outside of the application.
-  * If the environment is `production`, the HTTP response body will contain 
+  * If the environment is `production`, the HTTP response body will contain
     a generic error message, e.g. `"An unhandled lowlevel error occurred. The
     application logs may have details."`
   * If the environment is not `production`, the HTTP response body will contain
     the verbose error backtrace.
-  * Regardless of environment, if `show_exceptions` is set to `:after_handler`, 
+  * Regardless of environment, if `show_exceptions` is set to `:after_handler`,
     the HTTP response body will contain the verbose error backtrace.
 
-In the `test` environment, `raise_errors` is set to `true` by default. This 
-means that in order to write a test for a catch-all error handler, 
+In the `test` environment, `raise_errors` is set to `true` by default. This
+means that in order to write a test for a catch-all error handler,
 `raise_errors` must temporarily be set to `false` for that particular test.
 
 ## Rack Middleware

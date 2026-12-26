@@ -16,7 +16,7 @@ public class Http11Parser {
 
   action start_field { parser.field_start = fpc; }
   action snake_upcase_field { /* FIXME stub */ }
-  action write_field { 
+  action write_field {
     parser.field_len = fpc-parser.field_start;
   }
 
@@ -33,7 +33,7 @@ public class Http11Parser {
   action fragment {
     Http11.fragment(runtime, parser.data, parser.buffer, parser.mark, fpc-parser.mark);
   }
-  
+
   action start_query {parser.query_start = fpc; }
   action query_string {
     Http11.query_string(runtime, parser.data, parser.buffer, parser.query_start, fpc-parser.query_start);
@@ -47,7 +47,7 @@ public class Http11Parser {
     Http11.request_path(runtime, parser.data, parser.buffer, parser.mark, fpc-parser.mark);
   }
 
-  action done { 
+  action done {
     parser.body_start = fpc + 1;
     http.header_done(runtime, parser.data, parser.buffer, fpc + 1, pe - fpc - 1);
     fbreak;
@@ -114,7 +114,7 @@ public class Http11Parser {
 
      parser.cs = cs;
      parser.nread += (p - off);
-     
+
      assert p <= pe                  : "buffer overflow after parsing execute";
      assert parser.nread <= len      : "nread longer than length";
      assert parser.body_start <= len : "body starts after buffer end";

@@ -1,13 +1,13 @@
 # Testing - benchmark/local files
 
-These files generate data that shows request-per-second (RPS), etc. Typically, files are in 
-pairs, a shell script and a Ruby script. The shell script starts the server, then runs the 
+These files generate data that shows request-per-second (RPS), etc. Typically, files are in
+pairs, a shell script and a Ruby script. The shell script starts the server, then runs the
 Ruby file, which starts client request stream(s), then collects and logs metrics.
 
 ## response_time_wrk.sh
 
-This uses [wrk] for generating data. One or more wrk runs are performed. Summarizes RPS and 
-wrk latency times. The default for the `-b` argument runs 28 different client request streams, 
+This uses [wrk] for generating data. One or more wrk runs are performed. Summarizes RPS and
+wrk latency times. The default for the `-b` argument runs 28 different client request streams,
 and takes a bit over 5 minutes.  See 'Request Stream Configuration' below for `-b` argument
 description.
 
@@ -78,8 +78,8 @@ ruby 3.2.0dev (2022-06-14T01:21:55Z master 048f14221c) +YJIT [x86_64-linux]
 
 ## bench_base.sh, bench_base.rb
 
-These two files setup parameters for the Puma server, which is normally started in a shell 
-script. It then starts a Ruby file (a subclass of BenchBase), passing arguments to it. The 
+These two files setup parameters for the Puma server, which is normally started in a shell
+script. It then starts a Ruby file (a subclass of BenchBase), passing arguments to it. The
 Ruby file is normally used to generate a client request stream(s).
 
 ### Puma Configuration

@@ -73,9 +73,10 @@ services/catalog-service/server.log
 services/inventory-service/server.log
 services/inventory-service/node_modules
 services/notification-service/.bundle
-services/notificatin-service/server.log
+services/notification-service/server.log
+services/notification-service/gems
 services/order-service/.venv
-services/order-service/server/.log
+services/order-service/server.log
 services/payment-service/bin
 services/payment-service/obj
 services/payment-service/server.log

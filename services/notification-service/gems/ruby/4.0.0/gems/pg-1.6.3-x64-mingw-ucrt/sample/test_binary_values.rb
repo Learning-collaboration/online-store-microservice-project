@@ -29,5 +29,3 @@ db.exec( "SELECT a::int, b::bytea FROM test LIMIT 1", [], 1 ) do |res|
 		puts "b = #{row['b'].unpack('N*').inspect}"
 	end
 end
-
-

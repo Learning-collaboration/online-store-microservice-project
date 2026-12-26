@@ -18,4 +18,3 @@ conn.transaction do
         puts row.collect {|col| "%-15s" % [col] }.join( '' )
     end
 end
-

@@ -1,0 +1,7 @@
+# Temporary Trivy vulnerability exceptions (generated 2026-12-24)
+
+# body-parser (installed 2.3.0, fixed in 2.4.0 / 1.20.9) - HIGH
+CVE-2026-111181 exp:2027-01-30
+
+# proxy-addr (installed 2.0.7, fixed in 2.0.8) - CRITICAL
+CVE-2026-90711 exp:2027-01-30

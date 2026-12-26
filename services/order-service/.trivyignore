@@ -1,0 +1,6 @@
+# Temporary Trivy image scan exceptions for order-service (generated 2026-12-24)
+
+# starlette (0.47.3) - HIGH
+CVE-2025-62727 exp:2027-01-30
+CVE-2026-48818 exp:2027-01-30
+CVE-2026-54283 exp:2027-01-30

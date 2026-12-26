@@ -13,4 +13,3 @@ module Pg
 	abort( message.strip )
 
 end
-

@@ -46,7 +46,7 @@ module Rack
     # information about uploaded files. For +file+ parameters, the hash includes:
     #
     # * +:filename+ - The original filename, already URL decoded by the parser
-    # * +:type+ - The content type of the uploaded file  
+    # * +:type+ - The content type of the uploaded file
     # * +:name+ - The parameter name from the form
     # * +:tempfile+ - A Tempfile object containing the uploaded data
     # * +:head+ - The raw header content for this part

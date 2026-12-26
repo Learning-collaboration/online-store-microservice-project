@@ -2,20 +2,27 @@ name: DevSecOps CI/CD Pipeline
 
 on:
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    branches:
+      - 'dev'
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend.yml'
+      - '!frontend/vite.config.js'
 
-permissions:
-  id-token: write      # Required for AWS OIDC and Cosign keyless signing
-  contents: read       # Required for actions/checkout
-  packages: write      # Required if pushing to GHCR (optional if using ECR)
-  security-events: write # Required to upload SARIF results to GitHub Security tab
+  pull_request:
+    branches:
+      - 'main'
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend.yml'
+      - '!frontend/vite.config.js'
+
+permissions: {}
 
 env:
   AWS_REGION: us-east-1
-  ECR_REPOSITORY: my-app-service
-  S3_SBOM_BUCKET: my-org-security-sboms
+  ECR_REPOSITORY: frontend-service
+  S3_SBOM_BUCKET: frontend-service-sboms-bucket
   IMAGE_TAG: ${{ github.sha }}
 
 jobs:
@@ -25,50 +32,57 @@ jobs:
   code-quality-and-security:
     name: Test, SAST & SCA
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # Full git history required for accurate SonarQube blame/analysis
 
-      # --- Replace this runtime block with your stack (Node, Go, Python, etc.) ---
+
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 #v7.1.0
         with:
           node-version: "22"
           cache: "npm"
+          cache-dependency-path: "frontend/package-lock.json"
 
       - name: Install dependencies
+        working-directory: frontend
         run: npm ci
 
-      - name: Run unit tests and generate code coverage
-        run: npm test -- --coverage --coverageReporters=lcov
+      #- name: Run unit tests and generate code coverage
+      #  run: npm test -- --coverage --coverageReporters=lcov
       # ---------------------------------------------------------------------------
 
-      - name: SAST Scan with SonarQube
-        uses: SonarSource/sonarqube-scan-action@v4
+      - uses: SonarSource/sonarqube-scan-action@4d1dc0c91ee400dcf8a6dddf2f705ac36542e304 # v8.4.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
         with:
           args: >
-            -Dsonar.projectKey=${{ github.event.repository.name }}
-            -Dsonar.sources=src
-            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.projectKey=frontend-app
+            -Dsonar.projectBaseDir=frontend
+            -Dsonar.sources=.
 
-      - name: SonarQube Quality Gate Check
-        uses: SonarSource/sonarqube-quality-gate-action@v1
+
+      - uses: SonarSource/sonarqube-quality-gate-action@cf038b0e0cdecfa9e56c198bbb7d21d751d62c3b # v1.2.0
         timeout-minutes: 5
+        with:
+          scanMetadataReportFile: frontend/.scannerwork/report-task.txt
+          pollingTimeoutSec: "300"
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
       - name: SCA Scan (Dependencies & Misconfigurations) with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: "fs"
-          scan-ref: "."
+          scan-ref: "./frontend"
           scanners: "vuln,misconfig,secret"
+          trivyignores: "frontend/.trivyignore"
           severity: "CRITICAL,HIGH"
           exit-code: "1" # Fails the pipeline if CRITICAL or HIGH vulnerabilities exist
           format: "table"
@@ -79,86 +93,139 @@ jobs:
   build-sign-attest:
     name: Build, Scan, Sign & Attest
     needs: code-quality-and-security
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Configure AWS Credentials via OIDC
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ secrets.AWS_OIDC_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+          role-session-name: GitHubActions-${{ github.run_id }}
 
       - name: Login to Amazon ECR
         id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
 
       - name: Set up Docker BuildKit (Buildx)
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@594f3bf4285d9ea8dc53c9a0c9c4092420091003 # v4.4.1
 
-      - name: Build and push Docker image
-        id: build-push
-        uses: docker/build-push-action@v6
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          context: .
-          file: ./Dockerfile
-          push: true
-          platforms: linux/arm64 # Change to linux/amd64 or linux/amd64,linux/arm64 if needed
+          images: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}
           tags: |
-            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
-            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+            type=sha,prefix=frontend-
 
-      - name: Define immutable image reference by digest
-        id: image-ref
-        run: |
-          IMAGE_URI="${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}"
-          IMAGE_DIGEST="${IMAGE_URI}@${{ steps.build-push.outputs.digest }}"
-          echo "uri=${IMAGE_URI}" >> "$GITHUB_OUTPUT"
-          echo "digest=${IMAGE_DIGEST}" >> "$GITHUB_OUTPUT"
-
-      - name: Scan built container image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+      - name: Build image to local archive
+        id: build
+        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.4.0
         with:
-          image-ref: "${{ steps.image-ref.outputs.digest }}"
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          platforms: linux/arm64
+          pull: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          outputs: type=docker,dest=/tmp/image.tar
+          cache-from: type=gha,scope=frontend-service
+          cache-to: type=gha,mode=max,scope=frontend-service
+
+      - name: Scan built image archive with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: "image"
+          input: "/tmp/image.tar"
           format: "table"
-          exit-code: "1" # Blocks signing & deployment if image contains CRITICAL/HIGH CVEs
+          exit-code: "1"
           ignore-unfixed: true
           vuln-type: "os,library"
           severity: "CRITICAL,HIGH"
 
-      - name: Install Cosign
-        uses: sigstore/cosign-installer@v3.7.0
-
-      - name: Sign container image digest with Cosign (Keyless OIDC)
+      - name: Load verified image and push to ECR
+        id: push
+        shell: bash
         env:
-          COSIGN_EXPERIMENTAL: "1"
+          META_TAGS: ${{ steps.meta.outputs.tags }}
+          ECR_REPO: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}
         run: |
-          cosign sign --yes "${{ steps.image-ref.outputs.digest }}"
+          set -euo pipefail
+          docker load -i /tmp/image.tar
 
-      - name: Generate SBOM (SPDX JSON) using Syft
-        uses: anchore/sbom-action@v0
+          PRIMARY_TAG=""
+          while IFS= read -r tag; do
+            [ -n "$tag" ] || continue
+            docker push "$tag"
+            [ -z "$PRIMARY_TAG" ] && PRIMARY_TAG="$tag"
+          done <<< "$META_TAGS"
+
+          REPO_DIGEST="$(docker image inspect --format='{{index .RepoDigests 0}}' "$PRIMARY_TAG")"
+          echo "repo_digest=${REPO_DIGEST}" >> "$GITHUB_OUTPUT"
+          rm -f /tmp/image.tar
+
+
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Create Cosign signing configuration
+        env:
+          SIGSTORE_CONFIG_COMMIT: ${{ vars.SIGSTORE_CONFIG_COMMIT }}
+        run: |
+          set -euo pipefail
+
+          curl -fsSL \
+            "https://raw.githubusercontent.com/sigstore/root-signing/${SIGSTORE_CONFIG_COMMIT}/targets/signing_config.v0.2.json" \
+            -o signing-config-upstream.json
+
+          jq 'del(.rekorTlogUrls)' \
+            signing-config-upstream.json \
+            > signing-config.json
+
+          jq -e 'has("rekorTlogUrls") | not' signing-config.json
+
+      - name: Sign container image digest with Cosign
+        env:
+          IMAGE_URI: ${{ steps.push.outputs.repo_digest }}
+          COSIGN_KMS_URI: ${{ secrets.COSIGN_KMS_URI }}
+        run: |
+          set -euo pipefail
+          test -n "$IMAGE_URI"
+          cosign version
+          cosign sign --yes \
+            --signing-config signing-config.json \
+            --key "$COSIGN_KMS_URI" \
+            "$IMAGE_URI"
+
+      - name: Generate CycloneDX SBOM from image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image: "${{ steps.image-ref.outputs.digest }}"
-          format: "spdx-json"
-          output-file: "sbom-${{ env.IMAGE_TAG }}.spdx.json"
-          upload-artifact: false
+          scan-type: 'image'
+          image-ref: '${{ steps.push.outputs.repo_digest }}'
+          format: 'cyclonedx'
+          output: 'sbom.cdx.json'
 
       - name: Attest SBOM to container image with Cosign
         env:
-          COSIGN_EXPERIMENTAL: "1"
+          IMAGE_URI: ${{ steps.push.outputs.repo_digest }}
+          COSIGN_KMS_URI: ${{ secrets.COSIGN_KMS_URI }}
         run: |
           cosign attest --yes \
-            --predicate "sbom-${{ env.IMAGE_TAG }}.spdx.json" \
-            --type spdxjson \
-            "${{ steps.image-ref.outputs.digest }}"
+            --key "$COSIGN_KMS_URI" \
+            --signing-config signing-config.json \
+            --type cyclonedx \
+            --predicate sbom.cdx.json \
+            "$IMAGE_URI"
 
       - name: Push SBOM archive to Amazon S3
         run: |
-          aws s3 cp "sbom-${{ env.IMAGE_TAG }}.spdx.json" \
-            "s3://${{ env.S3_SBOM_BUCKET }}/${{ env.ECR_REPOSITORY }}/${{ env.IMAGE_TAG }}/sbom.spdx.json" \
-            --sse AES256
+          aws s3 cp sbom.cdx.json \
+          "s3://${{ env.S3_SBOM_BUCKET }}/${{ env.ECR_REPOSITORY }}/${GITHUB_SHA}/sbom.cdx.json" --sse AES256

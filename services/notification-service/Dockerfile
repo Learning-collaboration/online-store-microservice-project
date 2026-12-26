@@ -37,7 +37,6 @@ WORKDIR /app
 
 # 1. Copy the compiled local gems from the builder stage
 COPY --from=builder /app/vendor/bundle ./vendor/bundle
-COPY --from=builder /app/.bundle ./.bundle
 
 # 2. Copy application files (`app.rb`, Gemfile, Gemfile.lock)
 COPY --from=builder /app/app.rb ./app.rb
@@ -45,7 +44,8 @@ COPY --from=builder /app/Gemfile ./Gemfile
 COPY --from=builder /app/Gemfile.lock ./Gemfile.lock
 
 # 3. Tell Bundler explicitly where to find vendor/bundle at runtime
-ENV BUNDLE_PATH="/app/vendor/bundle"
+ENV BUNDLE_PATH="/app/vendor/bundle" \
+    BUNDLE_WITHOUT="development:test"
 
 # Create a secure non-root user and set permissions
 RUN useradd -u 1000 ruby && chown -R ruby:ruby /app

@@ -43,4 +43,3 @@ list.
 * Chris White <cwprogram@live.com>
 * Aaron Patterson <aaron.patterson@gmail.com>
 * Tim Felgentreff <timfelgentreff@gmail.com>
-

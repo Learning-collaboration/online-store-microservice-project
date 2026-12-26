@@ -295,4 +295,3 @@ epoll_fork (EV_P)
 
   fd_rearm_all (EV_A);
 }
-

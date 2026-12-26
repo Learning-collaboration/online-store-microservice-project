@@ -29,7 +29,7 @@ module Rack
       #
       # This will pass back parameters with empty strings in the hash if they
       # lack a value (e.g., "text/plain;charset=" will return { 'charset' => '' },
-      # and "text/plain;charset" will return { 'charset' => '' }, similarly to 
+      # and "text/plain;charset" will return { 'charset' => '' }, similarly to
       # the query params parser (barring the latter case, which returns nil instead)).
       def params(content_type)
         return {} if content_type.nil? || content_type.empty?

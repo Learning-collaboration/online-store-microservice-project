@@ -15,7 +15,7 @@ required_files=/usr/local/etc/puma.conf
 puma_start()
 {
 	server_count=$(/usr/local/bin/jq ".servers[] .ruby_env" /usr/local/etc/puma.conf | wc -l)
-	i=0	
+	i=0
 	while [ "$i" -lt "$server_count" ]; do
 		rb_env=$(/usr/local/bin/jq -r ".servers[$i].ruby_env" /usr/local/etc/puma.conf)
 		dir=$(/usr/local/bin/jq -r ".servers[$i].dir" /usr/local/etc/puma.conf)
@@ -40,7 +40,7 @@ puma_stop()
 puma_restart()
 {
 	server_count=$(/usr/local/bin/jq ".servers[] .ruby_env" /usr/local/etc/puma.conf | wc -l)
-	i=0	
+	i=0
 	while [ "$i" -lt "$server_count" ]; do
 		rb_env=$(/usr/local/bin/jq -r ".servers[$i].ruby_env" /usr/local/etc/puma.conf)
 		dir=$(/usr/local/bin/jq -r ".servers[$i].dir" /usr/local/etc/puma.conf)
